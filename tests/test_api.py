@@ -21,7 +21,7 @@ CLAIM = {
 
 def create_claim(**fields):
     response = client.post("/api/v1/claims", json={**CLAIM, **fields}, headers=QUALITY)
-    assert response.status_code == 200
+    assert response.status_code == 201
     return response.json()
 
 
