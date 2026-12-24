@@ -58,8 +58,8 @@ def check_role(role: str | None) -> str:
     return role
 
 
-def load_claim(session: Session, claim_id: uuid.UUID) -> Claim:
-    claim = session.get(Claim, claim_id)
+def load_claim(session: Session, claim_id: uuid.UUID, lock: bool = False) -> Claim:
+    claim = session.get(Claim, claim_id, with_for_update=lock)
     if claim is None:
         raise NotFound(f"Рекламация {claim_id} не найдена")
     return claim
@@ -134,7 +134,7 @@ def do_action(claim_id: uuid.UUID, action: str, session: SessionDep,
               x_actor: ActorHeader = None):
     role = check_role(x_role)
     data = body or ActionRequest()
-    claim = load_claim(session, claim_id)
+    claim = load_claim(session, claim_id, lock=True)
     old_status = claim.status
     new_status = get_state(old_status).handle(claim, action, role, data)
     claim.status = new_status
